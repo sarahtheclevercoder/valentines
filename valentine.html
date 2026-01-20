@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>A Digital Valentine’s Dossier</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --accent: #ff9eb5;
+      --accent-2: #ffd6e0;
+      --accent-3: #f6b1c3;
+      --bg-light: #fff6f8;
+      --card-bg: rgba(255, 255, 255, 0.8);
+      --text: #4a2f36;
+      --muted: #7a5a63;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Times New Roman', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: url('https://i.imgur.com/4ALTMjP.png') center/cover fixed no-repeat;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 245, 248, 0.9);
+      z-index: -1;
+    }
+
+    header {
+      padding: 1.5rem 2rem;
+      backdrop-filter: blur(14px);
+      background: rgba(255,255,255,0.65);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(255,182,193,0.5);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+    }
+
+    nav {
+      margin-top: 0.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0.3rem 0.5rem;
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    nav button:hover, nav button.active {
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    section {
+      display: none;
+      padding: 3rem 1.5rem 4rem;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    section.active { display: block; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 2.2rem;
+      margin-bottom: 2.2rem;
+      box-shadow: 0 30px 60px rgba(255, 158, 181, 0.3);
+    }
+
+    .hero {
+      text-align: center;
+      font-size: 1.8rem;
+      line-height: 1.4;
+      margin-bottom: 2rem;
+      animation: floatIn 1.2s ease forwards;
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hearts span {
+      position: absolute;
+      color: var(--accent);
+      opacity: 0.6;
+      animation: floatUp 6s linear infinite;
+      font-size: 1.2rem;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0) scale(1); opacity: 0.6; }
+      to { transform: translateY(-120vh) scale(1.5); opacity: 0; }
+    }
+
+    .nodes {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .node {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .node:hover::after {
+      content: attr(data-note);
+      position: absolute;
+      bottom: -2.2rem;
+      background: #000;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.7rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .timeline {
+      border-left: 2px solid var(--accent);
+      margin-left: 1rem;
+      padding-left: 1.5rem;
+    }
+
+    .event {
+      margin-bottom: 1.2rem;
+      cursor: pointer;
+    }
+
+    .event strong { color: var(--accent); }
+
+    .hidden { display: none; }
+
+    .playlist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .playlist .card button {
+      margin-top: 0.8rem;
+      background: var(--accent);
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #000;
+      font-size: 0.75rem;
+    }
+
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+      gap: 1rem;
+    }
+
+    .flip {
+      perspective: 1000px;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 160px;
+      transform-style: preserve-3d;
+      transition: transform 0.6s;
+      cursor: pointer;
+    }
+
+    .flip:hover .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .flip-front {
+      background: var(--accent-soft);
+      font-size: 2rem;
+    }
+
+    .flip-back {
+      background: var(--card-bg);
+      transform: rotateY(180deg);
+      font-size: 0.9rem;
+    }
+
+    .countdown {
+      font-size: 1.4rem;
+      text-align: center;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .column {
+      background: rgba(255,255,255,0.05);
+      padding: 0.8rem;
+      border-radius: 14px;
+      min-height: 200px;
+    }
+
+    .task {
+      background: var(--card-bg);
+      padding: 0.5rem;
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+   .polaroid-card {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.polaroid-sub {
+  text-align: center;
+  font-size: .9rem;
+  opacity: .7;
+  margin-bottom: 1.4rem;
+}
+
+.polaroids {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.2rem;
+  margin-bottom: 2rem;
+}
+
+.polaroid {
+  width: 240px;
+  background: #fff;
+  padding: 1rem 1rem 2rem;
+  border-radius: 6px;
+  box-shadow:
+    0 22px 45px rgba(255,158,181,0.35),
+    0 6px 14px rgba(0,0,0,0.06);
+  transform: rotate(var(--r));
+  position: relative;
+  transition: transform .3s ease;
+}
+
+.polaroid:hover {
+  transform: rotate(var(--r)) scale(1.05);
+}
+
+.polaroid::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 48px;
+  height: 16px;
+  background: rgba(255, 214, 224, 0.95);
+  transform: translateX(-50%) rotate(-2deg);
+  border-radius: 4px;
+}
+
+.polaroid img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: .6rem;
+}
+
+.polaroid input {
+  border: none;
+  border-bottom: 1px dashed #e7a9b7;
+  background: transparent;
+  width: 100%;
+  text-align: center;
+  outline: none;
+}
+
+.polaroid .date {
+  font-size: .7rem;
+  opacity: .65;
+  margin-bottom: .3rem;
+}
+
+.polaroid .caption {
+  font-size: .8rem;
+  font-family: 'Courier New', monospace;
+}
+
+.polaroid-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.upload-btn {
+  background: #ffd6e0;
+  color: #4a2f36;
+  border: none;
+  padding: .7rem 1.4rem;
+  border-radius: 999px;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.commit-btn {
+  background: linear-gradient(135deg, #ff9eb5, #f6b1c3);
+  color: #fff;
+  border: none;
+  padding: .8rem 1.6rem;
+  border-radius: 999px;
+  font-size: .95rem;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(255,158,181,.45);
+}
+
+.delete-polaroid {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  border: none;
+  background: #ffe1ea;
+  color: #7a3b4a;
+  font-size: .7rem;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  opacity: .8;
+}
+
+.delete-polaroid:hover {
+  opacity: 1;
+}
+
+.commit-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 245, 248, 0.95);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.commit-box {
+  background: #fff;
+  padding: 2.2rem;
+  border-radius: 26px;
+  text-align: center;
+  box-shadow: 0 30px 60px rgba(255,158,181,.4);
+  max-width: 320px;
+}
+
+.commit-question {
+  font-size: 1.2rem;
+  margin-bottom: 1.4rem;
+}
+
+.commit-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.yes-btn {
+  background: linear-gradient(135deg, #ff9eb5, #f6b1c3);
+  color: white;
+  border: none;
+  padding: .7rem 1.4rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: .9rem;
+}
+
+.no-btn {
+  background: #ffe1ea;
+  color: #7a3b4a;
+  border: none;
+  padding: .7rem 1.4rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: .9rem;
+}
+
+
+
+
+    .reactions button {
+      margin: 0.4rem;
+      background: var(--accent);
+      border: none;
+      border-radius: 999px;
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      opacity: 0.6;
+      padding-bottom: 2rem;
+    }
+
+    .easter {
+      position: fixed;
+      bottom: 8px;
+      right: 10px;
+      font-size: 0.7rem;
+      opacity: 0.15;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="hearts"></div>
+
+<header>
+  <h1>A Digital Valentine’s Dossier…</h1>
+  <nav>
+    <button class="active" onclick="showPage('home')">The Vibe</button>
+    <button onclick="showPage('music')">The Soundtrack</button>
+    <button onclick="showPage('noticed')">Things I've Noticed</button>
+    <button onclick="showPage('march')">Countdown to March</button>
+    <button onclick="showPage('final')">A Final Note</button>
+  </nav>
+</header>
+
+<section id="home" class="active">
+  <div class="card hero">So… we're talking. And it's cool.<br>Wanted to make something to match our vibe.</div>
+
+  <div class="card">
+    <h3>Connection Map</h3>
+    <div class="nodes">
+      <div class="node" data-note="That 2am alien debate">👽</div>
+      <div class="node" data-note="Your elite music taste">🎧</div>
+      <div class="node" data-note="The meme that started it all">😂</div>
+      <div class="node" data-note="Late-night thoughts">🌙</div>
+      <div class="node" data-note="Unnecessary opinions">🎮</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Just Some Shared Moments</h3>
+    <p style="opacity:.8">No labels. No milestones. Just things that happened and stuck.</p>
+    <div class="nodes">
+      <div class="node" data-note="That conversation that accidentally lasted way too long">💬</div>
+      <div class="node" data-note="Same sense of humor. Verified.">😅</div>
+      <div class="node" data-note="We both overthink. A little.">🧠</div>
+      <div class="node" data-note="Comfortably random topics">✨</div>
+    </div>
+  </div>
+      <div class="event" onclick="toggle(this)"><strong>Week 2</strong> — Meme lore begins<div class="hidden">Still laughing. No regrets.</div></div>
+      <div class="event" onclick="toggle(this)"><strong>Recently</strong> — March became a thing<div class="hidden">Yeah… I smiled at my screen.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="music">
+  <div class="card">
+    <h2>The Soundtrack</h2>
+    <p style="opacity:.85">These playlists quietly started reminding me of you. No explanation needed.</p>
+  </div>
+  <div class="playlist">
+    <div class="card">
+      <strong>My Favorite Person</strong>
+      <p>Soft, warm, and very feelings-coded.</p>
+      <iframe style="border-radius:18px" src="https://open.spotify.com/embed/playlist/1850vWd2wnn1Vg2DLXsHMM" width="100%" height="160" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+    </div>
+    <div class="card">
+      <strong>Disney Songs for You</strong>
+      <p>Playful, nostalgic, and quietly sweet.</p>
+      <iframe style="border-radius:18px" src="https://open.spotify.com/embed/playlist/6IRBqRC0fcgcUJxVmPFqNN" width="100%" height="160" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+    </div>
+    <div class="card">
+      <strong>About You (Taylor Swift)</strong>
+      <p>Because obviously there’s a Taylor Swift playlist.</p>
+      <iframe style="border-radius:18px" src="https://open.spotify.com/embed/playlist/4NcPumqhh5dtjUHZQrDHD6" width="100%" height="160" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+    </div>
+  </div>
+</section>
+
+<section id="noticed">
+  <div class="card"><em>Not a love letter. Just appreciation.</em></div>
+  <div class="flip-grid">
+    <div class="flip"><div class="flip-inner"><div class="flip-front">💭</div><div class="flip-back">You listen to understand.</div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front">🎯</div><div class="flip-back">Strong opinions about small things.</div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front">😄</div><div class="flip-back">You make boring stories funny.</div></div></div>
+  </div>
+</section>
+
+<section id="march">
+  <div class="card countdown">
+    Official Countdown: Pending Date Finalization<br><br>
+    Alternate Countdown: <span id="fake">0</span> seconds
+  </div>
+
+  <div class="card polaroid-card">
+  <h3>This Space Is Reserved for Memories 💘</h3>
+  <p class="polaroid-sub">USSSSS 💗</p>
+
+  <div class="polaroids" id="polaroidGallery">
+    <!-- Polaroids will be generated here -->
+  </div>
+
+  <input
+    type="file"
+    accept="image/*"
+    multiple
+    id="photoInput"
+    style="display:none"
+    onchange="addPolaroids(event)"
+  />
+
+  <div class="polaroid-actions">
+    <button class="upload-btn" onclick="document.getElementById('photoInput').click()">
+      Add photos 📸
+    </button>
+
+    <button class="commit-btn" onclick="openCommitModal()">
+  Commit to Filling These Frames 🌸
+</button>
+
+<div id="commitModal" class="commit-modal">
+  <div class="commit-box">
+    <p class="commit-question">Commit to filling these frames?</p>
+    <div class="commit-buttons">
+      <button class="yes-btn" onclick="commitYes()">Yes 💗</button>
+      <button class="no-btn" onclick="commitNo()">No 😐</button>
+    </div>
+  </div>
+</div>
+
+
+  </div>
+</div>
+
+
+<section id="final">
+  <div class="card">
+    Hey. Making this was just a fun way to say I’ve really liked getting to know you. The talking stage has been a vibe, and I’m excited for March. No pressure. Just… this is cool.
+  </div>
+  <div class="card reactions">
+    <button onclick="react('Mission accomplished 😊')">This is cute.</button>
+    <button onclick="react('The highest compliment 🥲')">You’re a nerd.</button>
+    <button onclick="react('YES 🎉 See you in March!')">See you in March.</button>
+    <p id="reaction"></p>
+  </div>
+</section>
+
+<footer>
+  A Digital Production · Chapter 1: Talking Stage · Chapter 2: Loading…
+</footer>
+
+<div class="easter" onclick="egg()">❤</div>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  function react(text) {
+    document.getElementById('reaction').textContent = text;
+  }
+
+  // floating hearts
+  const heartBox = document.querySelector('.hearts');
+  setInterval(() => {
+    const h = document.createElement('span');
+    h.textContent = '💗';
+    h.style.left = Math.random()*100 + 'vw';
+    h.style.bottom = '-20px';
+    heartBox.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+  }, 600);
+
+  // popup flowers on click
+  document.addEventListener('click', (e) => {
+    const flower = document.createElement('div');
+    flower.textContent = '💘';
+    flower.style.position = 'fixed';
+    flower.style.left = e.clientX + 'px';
+    flower.style.top = e.clientY + 'px';
+    flower.style.fontSize = '1.4rem';
+    flower.style.pointerEvents = 'none';
+    flower.style.animation = 'pop 1s ease forwards';
+    document.body.appendChild(flower);
+    setTimeout(()=>flower.remove(),1000);
+  });
+
+  const style = document.createElement('style');
+  style.textContent = `@keyframes pop {from{transform:scale(0);opacity:1}to{transform:scale(1.8);opacity:0}}`;
+  document.head.appendChild(style);
+
+  let clicks = 0;
+  function egg() {
+    clicks++;
+    if(clicks === 5) alert('Okay wow you’re observant. Send me a meme.');
+  }
+
+
+const STORAGE_KEY = 'polaroidGalleryData';
+
+// Load saved polaroids on page load
+window.addEventListener('load', loadPolaroids);
+
+function loadPolaroids() {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  const gallery = document.getElementById('polaroidGallery');
+  gallery.innerHTML = '';
+
+  saved.forEach(data => createPolaroid(data));
+}
+
+function savePolaroids() {
+  const data = [];
+  document.querySelectorAll('.polaroid').forEach(p => {
+    data.push({
+      img: p.querySelector('img').src,
+      date: p.querySelector('.date').value,
+      caption: p.querySelector('.caption').value,
+      rotation: p.style.getPropertyValue('--r')
+    });
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function addPolaroids(event) {
+  Array.from(event.target.files).slice(0,6).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      createPolaroid({
+        img: e.target.result,
+        date: '',
+        caption: '',
+        rotation: `${Math.random()*6-3}deg`
+      });
+      savePolaroids();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function createPolaroid(data) {
+  const gallery = document.getElementById('polaroidGallery');
+  const p = document.createElement('div');
+  p.className = 'polaroid';
+  p.style.setProperty('--r', data.rotation || '0deg');
+
+  p.innerHTML = `
+    <button class="delete-polaroid">✕</button>
+    <img src="${data.img}">
+    <input class="date" placeholder="March __, 2025" value="${data.date || ''}">
+    <input class="caption" placeholder="what we did here" value="${data.caption || ''}">
+  `;
+
+  // Save on edit
+  p.querySelector('.date').addEventListener('input', savePolaroids);
+  p.querySelector('.caption').addEventListener('input', savePolaroids);
+
+  // Delete
+  p.querySelector('.delete-polaroid').addEventListener('click', () => {
+    p.remove();
+    savePolaroids();
+  });
+
+  gallery.appendChild(p);
+}
+
+
+function openCommitModal() {
+  document.getElementById('commitModal').style.display = 'flex';
+}
+
+function closeCommitModal() {
+  document.getElementById('commitModal').style.display = 'none';
+}
+
+function commitYes() {
+  closeCommitModal();
+  showCommitMessage("YAYAYAYAYAY!! 💗🌸 I'll see you in March!");
+}
+
+function commitNo() {
+  closeCommitModal();
+  showCommitMessage("Oh. So you hate me. ☹");
+}
+
+function showCommitMessage(text) {
+  const overlay = document.createElement('div');
+  overlay.style.position = 'fixed';
+  overlay.style.inset = 0;
+  overlay.style.background = 'rgba(255,245,248,.95)';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.fontSize = '2rem';
+  overlay.style.color = '#ff7fa0';
+  overlay.style.zIndex = 10000;
+  overlay.textContent = text;
+  document.body.appendChild(overlay);
+
+  setTimeout(() => overlay.remove(), 1800);
+}
+
+
+</script>
+</body>
+
+</html>
